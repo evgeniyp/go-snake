@@ -140,7 +140,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	op.GeoM.Scale(float64(pixelSize), float64(pixelSize))
 
 	screen.DrawImage(g.gameImage, op)
-	g.drawText(screen, fmt.Sprintf("Score: %v", g.score), pixelSize, (h-1)*pixelSize, color.White)
+	scoreMsg := fmt.Sprintf("Score: %v", g.score)
+	g.drawText(screen, scoreMsg, (windowWidth-len(scoreMsg)*fontPixelSize)/2, 0, color.White)
 
 	if !g.isRunning {
 		g.drawText(screen, "GAME  OVER", (windowWidth-len("GAME  OVER")*16)/2, windowHeight/2-fontPixelSize, colorRed)
