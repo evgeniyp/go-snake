@@ -10,7 +10,7 @@ import (
 	"github.com/golang/freetype/truetype"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
-	"github.com/hajimehoshi/ebiten/v2/text"
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"golang.org/x/image/font"
 )
 
@@ -41,7 +41,7 @@ type Game struct {
 	sizeToGrow int
 	food       Coord
 	snake      []Coord
-	pixelFont  font.Face
+	pixelFont  *text.GoXFace
 	isRunning  bool
 	gameImage  *ebiten.Image
 }
@@ -59,11 +59,12 @@ func (g *Game) Init() {
 	g.snake = []Coord{{1, 0}, {0, 0}}
 
 	tt, _ := truetype.Parse(fonts.FontZxSpectrum7)
-	g.pixelFont = truetype.NewFace(tt, &truetype.Options{
+	face := truetype.NewFace(tt, &truetype.Options{
 		Size:    fontSize,
 		DPI:     fontDPI,
 		Hinting: font.HintingFull,
 	})
+	g.pixelFont = text.NewGoXFace(face)
 
 	g.isRunning = true
 	g.gameImage = ebiten.NewImage(w, h)
@@ -139,24 +140,19 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	op.GeoM.Scale(float64(pixelSize), float64(pixelSize))
 
 	screen.DrawImage(g.gameImage, op)
-	var msg = fmt.Sprintf("Score: %v", g.score)
-	text.Draw(screen, msg, g.pixelFont, pixelSize, (h-1)*pixelSize, color.White)
+	g.drawText(screen, fmt.Sprintf("Score: %v", g.score), pixelSize, (h-1)*pixelSize, color.White)
 
 	if !g.isRunning {
-		text.Draw(screen,
-			"GAME  OVER",
-			g.pixelFont,
-			(windowWidth-len("GAME  OVER")*16)/2,
-			windowHeight/2-fontPixelSize,
-			colorRed)
-
-		text.Draw(screen,
-			"Press SPACE to Restart",
-			g.pixelFont,
-			(windowWidth-len("Press SPACE to Restart")*16)/2,
-			windowHeight/2+fontPixelSize,
-			colorWhite)
+		g.drawText(screen, "GAME  OVER", (windowWidth-len("GAME  OVER")*16)/2, windowHeight/2-fontPixelSize, colorRed)
+		g.drawText(screen, "Press SPACE to Restart", (windowWidth-len("Press SPACE to Restart")*16)/2, windowHeight/2+fontPixelSize, colorWhite)
 	}
+}
+
+func (g *Game) drawText(screen *ebiten.Image, msg string, x, y int, clr color.Color) {
+	op := &text.DrawOptions{}
+	op.GeoM.Translate(float64(x), float64(y))
+	op.ColorScale.ScaleWithColor(clr)
+	text.Draw(screen, msg, g.pixelFont, op)
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
@@ -167,7 +163,7 @@ func main() {
 	ebiten.SetWindowSize(windowWidth, windowHeight)
 	ebiten.SetWindowTitle("Snake")
 	ebiten.SetWindowDecorated(true)
-	ebiten.SetMaxTPS(maxTPS)
+	ebiten.SetTPS(maxTPS)
 	g := &Game{}
 	g.Init()
 	if err := ebiten.RunGame(g); err != nil {
