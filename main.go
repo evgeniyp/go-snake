@@ -2,15 +2,15 @@ package main
 
 import (
 	"fmt"
-	"github.com/evgeniyp/go-snake/fonts"
 	"image/color"
 	"log"
 	"math/rand"
 
+	"github.com/evgeniyp/go-snake/fonts"
 	"github.com/golang/freetype/truetype"
-	"github.com/hajimehoshi/ebiten"
-	"github.com/hajimehoshi/ebiten/inpututil"
-	"github.com/hajimehoshi/ebiten/text"
+	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
+	"github.com/hajimehoshi/ebiten/v2/text"
 	"golang.org/x/image/font"
 )
 
@@ -66,10 +66,14 @@ func (g *Game) Init() {
 	})
 
 	g.isRunning = true
-	g.gameImage, _ = ebiten.NewImage(w, h, ebiten.FilterNearest)
+	g.gameImage = ebiten.NewImage(w, h)
 }
 
-func (g *Game) Update(screen *ebiten.Image) error {
+func (g *Game) Update() error {
+	if ebiten.IsKeyPressed(ebiten.KeyEscape) {
+		return ebiten.Termination
+	}
+
 	if !g.isRunning {
 		if inpututil.IsKeyJustPressed(ebiten.KeySpace) {
 			g.Init()
